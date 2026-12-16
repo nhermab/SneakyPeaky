@@ -1,0 +1,356 @@
+/*
+ * Copyright (c) 2026 Nick Hermans UZ Leuven
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * Anatomy rail. Geometry matches OHIF's default slice scrollbar
+ * (ViewportSliceProgressScrollbar: 8px outer padding, 11px wide, 3px fill
+ * padding), so image i sits at the same height on both. --sp-track-inset and
+ * --sp-scrollbar-width can be overridden for other scrollbar variants.
+ */
+.sp-rail {
+  --sp-track-inset: 11px;
+  --sp-scrollbar-width: 21px;
+  --sp-gap: 3px;
+  --sp-text: #dbe6ef;
+  --sp-muted: #9fb3c3;
+  --sp-panel: rgba(8, 14, 22, 0.92);
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  font: 500 11px/14px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--sp-text);
+  user-select: none;
+}
+
+.sp-rail[hidden] {
+  display: none;
+}
+
+/* Hit zone (12px) and visible strip (4px) immediately left of the scrollbar. */
+.sp-rail__track {
+  position: absolute;
+  top: var(--sp-track-inset);
+  bottom: var(--sp-track-inset);
+  right: calc(var(--sp-scrollbar-width) + var(--sp-gap));
+  width: 12px;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.sp-rail__strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2px;
+  width: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: width 120ms ease;
+}
+
+.sp-rail__track:hover .sp-rail__strip,
+.sp-rail.is-hovering .sp-rail__strip {
+  width: 6px;
+}
+
+.sp-rail__segment {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--sp-color);
+  opacity: 0.5;
+  /* A hairline between neighbouring chapters. */
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.sp-rail__segment.is-inferred {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--sp-color) 0 3px,
+    transparent 3px 5px
+  );
+}
+
+.sp-rail__segment.is-current {
+  opacity: 1;
+}
+
+.sp-rail__pips {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Chapter boundary: a short tick across the strip. */
+.sp-rail__boundary {
+  position: absolute;
+  right: 0;
+  width: 10px;
+  height: 1px;
+  background: rgba(219, 230, 239, 0.85);
+}
+
+/* Landmark pip: the model's estimated level of a detected landmark. */
+.sp-rail__pip {
+  position: absolute;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.sp-rail__track:hover .sp-rail__pip,
+.sp-rail.is-hovering .sp-rail__pip {
+  opacity: 0.95;
+}
+
+.sp-rail__cursor,
+.sp-rail__hover {
+  position: absolute;
+  right: 0;
+  width: 12px;
+  height: 0;
+  border-top: 2px solid #fff;
+  margin-top: -1px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px #000);
+}
+
+.sp-rail__hover {
+  border-top: 1px dashed #fff;
+  opacity: 0.8;
+}
+
+/* Labels: horizontal text left of the rail, centred on their chapter. */
+.sp-rail__labels {
+  position: absolute;
+  top: var(--sp-track-inset);
+  bottom: var(--sp-track-inset);
+  right: calc(var(--sp-scrollbar-width) + var(--sp-gap) + 14px);
+  width: 0;
+}
+
+.sp-rail__label {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 160px;
+  padding: 1px 4px 1px 5px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--sp-muted);
+  font: inherit;
+  white-space: nowrap;
+  text-shadow: 0 0 2px #000, 0 0 4px #000;
+  opacity: 0.8;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.sp-rail__label::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sp-color);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.sp-rail__label.is-current {
+  color: #fff;
+  font-weight: 650;
+  opacity: 1;
+}
+
+.sp-rail__label.is-displaced::after {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.sp-rail__label:hover,
+.sp-rail__label:focus-visible {
+  background: var(--sp-panel);
+  color: #fff;
+  opacity: 1;
+  text-shadow: none;
+  outline: none;
+}
+
+.sp-rail__label:focus-visible {
+  box-shadow: 0 0 0 1px #5acbff;
+}
+
+/* Quieter while the pointer is elsewhere; full strength on the viewport. */
+.sp-rail__labels {
+  transition: opacity 160ms ease;
+  opacity: 0.75;
+}
+
+:hover > .sp-rail .sp-rail__labels,
+.sp-rail.is-hovering .sp-rail__labels {
+  opacity: 1;
+}
+
+/* Hover card: what the model places at the pointed level. */
+.sp-rail__tip {
+  position: absolute;
+  right: calc(var(--sp-scrollbar-width) + var(--sp-gap) + 16px);
+  min-width: 150px;
+  max-width: 220px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--sp-panel);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sp-rail__tip[hidden] {
+  display: none;
+}
+
+.sp-rail__tip-head {
+  margin-bottom: 3px;
+  color: var(--sp-muted);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.sp-rail__tip-empty {
+  color: var(--sp-muted);
+  font-style: italic;
+}
+
+.sp-rail__tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-rail__tip-row::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sp-color);
+}
+
+.sp-rail__tip-name {
+  flex: 1;
+  color: #fff;
+}
+
+.sp-rail__tip-row small {
+  color: var(--sp-muted);
+  font-size: 10px;
+}
+
+.sp-rail.is-compact .sp-rail__tip {
+  min-width: 120px;
+}
+
+/* Anatomy panel (optional side panel). */
+.sp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 16px;
+  color: #dbe6ef;
+  font: 400 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.sp-panel__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.sp-panel__heading {
+  margin: 6px 0 0;
+  color: #9fb3c3;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sp-panel__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-panel__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sp-panel__item:hover,
+.sp-panel__item:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+  outline: none;
+}
+
+.sp-panel__item.is-current {
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+
+.sp-panel__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sp-color);
+}
+
+.sp-panel__dot.is-inferred {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--sp-color);
+}
+
+.sp-panel__name {
+  flex: 1;
+}
+
+.sp-panel__muted {
+  color: #9fb3c3;
+  font-size: 11px;
+}
+
+.sp-panel__note {
+  margin: 0;
+}
+
+.sp-panel__disclaimer {
+  margin: 8px 0 0;
+  color: #9fb3c3;
+  font-size: 11px;
+}

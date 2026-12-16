@@ -1,0 +1,65 @@
+{
+  "name": "@ohif/extension-sneaky-peaky",
+  "version": "3.13.19",
+  "description": "OHIF Viewer v3 extension: in-browser anatomical navigation rail for CT stacks (head, neck, chest, abdomen, pelvis) next to the slice scrollbar",
+  "author": "Nick Hermans UZ Leuven",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nhermab/sneakyPeaky.git"
+  },
+  "main": "dist/ohif-extension-sneaky-peaky.umd.js",
+  "module": "src/index.tsx",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "src",
+    "models",
+    "README.md",
+    "MODEL_CARD.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ohif-extension",
+    "dicom",
+    "ct",
+    "anatomy",
+    "navigation",
+    "onnx"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "shx rm -rf dist",
+    "clean:deep": "pnpm run clean && shx rm -rf node_modules",
+    "dev": "cross-env NODE_ENV=development rspack build --config .webpack/webpack.dev.js --watch",
+    "build": "cross-env NODE_ENV=production rspack build --config .webpack/webpack.prod.js",
+    "build:package-1": "pnpm run build",
+    "start": "pnpm run dev",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.mjs",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.mjs",
+    "test:unit:ci": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@cornerstonejs/core": "*",
+    "@ohif/core": "*",
+    "@ohif/ui": "*",
+    "onnxruntime-web": ">=1.17.0",
+    "prop-types": "15.8.1",
+    "react": "18.3.1"
+  },
+  "peerDependenciesMeta": {
+    "onnxruntime-web": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@babel/runtime": "7.29.7"
+  },
+  "devDependencies": {
+    "cross-env": "7.0.3"
+  }
+}
