@@ -12,7 +12,7 @@ number and its region; "estimated" marks a region inferred from other landmarks.
 
 ## Abstract
 
-A radiologist who opens a CT series often wants to go straight to one part of
+A user who opens a CT series often wants to go straight to one part of
 the body, for example the kidneys, without scrolling through hundreds of images
 first. We describe sneakyPeaky, a small model and viewer extension that
 estimates where 16 anatomical landmarks lie along the body from at most three
@@ -28,7 +28,7 @@ landed inside the expected interval for 96.3% (first cohort) and 92.0% (second
 cohort) of the landmarks it marked. In a full-series replay of 35 held-out
 series it marked 86% of the landmarks present, with a mean distance of 22 to 23
 mm between the chosen image and the reference centre. The reference labels were
-produced automatically and were not checked by radiologists, so these figures
+produced automatically and were not checked by s, so these figures
 measure agreement with those labels, not clinical accuracy.
 
 ## 1. Why this problem matters
