@@ -5,6 +5,11 @@
 > **Not for diagnosis.** sneakyPeaky is a navigation aid. A missing region says
 > nothing about whether an organ is present. See [MODEL_CARD.md](./MODEL_CARD.md).
 
+![The sneakyPeaky anatomy rail beside the slice scrollbar in the OHIF viewer: hovering shows the image number and its estimated region](./docs/screenshot.png)
+
+*The anatomy rail in the OHIF viewer. Hovering over the rail shows the image
+number and its region; "estimated" marks a region inferred from other landmarks.*
+
 ## Abstract
 
 A radiologist who opens a CT series often wants to go straight to one part of
